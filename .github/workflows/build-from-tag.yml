@@ -22,9 +22,9 @@ jobs:
         name: Checkout Branch
 
       - uses: actions/setup-node@v4
-        name: Setup Node @ v16
+        name: Setup Node @ v20
         with:
-          node-version: 16
+          node-version: 20
           cache: "npm"
 
       - run: npm ci
