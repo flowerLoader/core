@@ -12,12 +12,12 @@
   "devDependencies": {
     "@eslint/js": "^9.2.0",
     "@types/node": "^20.12.12",
-    "eslint": "^8.57.0",
+    "@types/nw.gui": "^0.0.25",
+    "@types/nw.js": "^0.13.21",
+    "eslint": "^10.8.1",
     "globals": "^15.2.0",
     "typescript": "^5.4.5",
-    "typescript-eslint": "^7.9.0",
-    "@types/nw.gui": "^0.0.25",
-    "@types/nw.js": "^0.13.21"
+    "typescript-eslint": "^8.67.0"
   },
   "dependencies": {
     "@flowerloader/api": "^1.2.0",
