@@ -2,7 +2,12 @@
  * Flowerful runtime detour library for Creator of Another World
  */
 
-import { FlowerAPI, IFlowerPlugin, isModule, LogSource } from "@flowerloader/api";
+import {
+	type FlowerAPI,
+	type IFlowerPlugin,
+	LogSource,
+	isModule,
+} from "@flowerloader/api";
 import { flowerPatcher } from "./flowerful.patches";
 
 /* Set this to true to get ALL the spammy log messages */
@@ -10,111 +15,95 @@ const debuglogging = false;
 
 type LogCallback = (title: string, message: string) => void;
 
-export class flowerCore<T>
-{
-    //All the plugins live here
-    Plugins: { [key: string]: IFlowerPlugin } = {};
-    MyLogSource: LogSource;
-    Patcher: flowerPatcher;
-    API: FlowerAPI<T>;
-    Debug: boolean = debuglogging;
+export class flowerCore<T> {
+	//All the plugins live here
+	Plugins: { [key: string]: IFlowerPlugin } = {};
+	MyLogSource: LogSource;
+	Patcher: flowerPatcher;
+	API: FlowerAPI<T>;
+	Debug: boolean = debuglogging;
 
-    async LoadAllPlugins(plugin_root: string): Promise<void>
-    {
-        // load json from local file
-        const str = `./config.js`
-        const js = await import(str);
+	async LoadAllPlugins(plugin_root: string): Promise<void> {
+		// load json from local file
+		const str = "./config.js";
+		const js = await import(str);
 
-        const files: string[] = js.ENABLED_PLUGINS;
-        this.MyLogSource.writeDebug(`Loading ${files.length} plugins`);
+		const files: string[] = js.ENABLED_PLUGINS;
+		this.MyLogSource.writeDebug(`Loading ${files.length} plugins`);
 
-        for (const file of files)
-        {
-            this.MyLogSource.writeDebug(`Loading File: ${file}`);
-            await this.LoadPlugin(file);
-        }
+		for (const file of files) {
+			this.MyLogSource.writeDebug(`Loading File: ${file}`);
+			await this.LoadPlugin(file);
+		}
 
-        this.MyLogSource.writeDebug(`Running awakes for plugins`);
+		this.MyLogSource.writeDebug("Running awakes for plugins");
 
-        for (const guid in this.Plugins)
-        {
-            try
-            {
-                this.Plugins[guid].Awake();
-            } catch (e: any)
-            {
-                this.MyLogSource.write(`Error loading ${guid}: ${e.message}`);
+		for (const guid in this.Plugins) {
+			try {
+				this.Plugins[guid].Awake();
+			} catch (e) {
+				this.MyLogSource.write(
+					`Error loading ${guid}: ${e instanceof Error ? e.message : e}`,
+				);
 
-                //Delete patches from bad boys that fail on Awake()
-                delete this.Plugins[guid];
-            }
+				//Delete patches from bad boys that fail on Awake()
+				delete this.Plugins[guid];
+			}
+		}
 
-        }
+		//This should be completely redundant now
+		this.Patcher.ApplyAllPatches();
+	}
 
-        //This should be completely redundant now
-        this.Patcher.ApplyAllPatches();
-    }
+	async LoadPlugin(file: string): Promise<void> {
+		const filePath = `./flower-plugins/${file}`;
+		this.MyLogSource.write(`Importing ${filePath}`);
 
-    async LoadPlugin(file: string): Promise<void>
-    {
-        const filePath = `./flower-plugins/${file}`
-        this.MyLogSource.write(`Importing ${filePath}`);
+		try {
+			const maybePlugin = await import(filePath);
 
-        try
-        {
+			if (isModule(maybePlugin)) {
+				const { META: meta, default: pluginConstructor } = maybePlugin;
 
-            const maybePlugin = (await import(filePath));
+				if (!this.Plugins[meta.GUID]) {
+					//Squawk
+					this.MyLogSource.writeDebug(`Registering ${meta.GUID}`);
 
-            if (isModule(maybePlugin))
-            {
+					//Check plugin is enabled
+					if (!meta.ENABLED) {
+						this.MyLogSource.writeDebug("Skipping, plugin is disabled");
+						return;
+					}
 
-                const {
-                    META: meta, default: pluginConstructor
-                } = maybePlugin;
+					//Where the magic happens
+					const plugin = new pluginConstructor(
+						this.API,
+						new LogSource(
+							meta.GUID,
+							this.MyLogSource.writer,
+							this.MyLogSource.debugWriter,
+						),
+					);
 
-                if (!this.Plugins[meta.GUID])
-                {
-                    //Squawk
-                    this.MyLogSource.writeDebug(`Registering ${meta.GUID}`);
+					this.Plugins[meta.GUID] = plugin;
+				} else {
+					throw new Error("Duplicate plugin loaded");
+				}
+			} else throw new Error("Not a valid plugin");
+		} catch (e) {
+			this.MyLogSource.write(
+				`Error loading: ${e instanceof Error ? e.message : e}`,
+			);
+			return;
+		}
+	}
 
-                    //Check plugin is enabled
-                    if (!meta.ENABLED)
-                    {
-                        this.MyLogSource.writeDebug("Skipping, plugin is disabled");
-                        return;
-                    }
+	constructor(LogSource: LogSource, API: FlowerAPI<T>) {
+		this.MyLogSource = LogSource;
+		this.Patcher = new flowerPatcher(this.MyLogSource);
 
-                    //Where the magic happens
-                    const plugin = new pluginConstructor(this.API, new LogSource(meta.GUID, this.MyLogSource.writer, this.MyLogSource.debugWriter));
-
-                    this.Plugins[meta.GUID] = plugin;
-
-                }
-                else
-                {
-                    throw new Error("Duplicate plugin loaded");
-                }
-            }
-            else
-                throw new Error("Not a valid plugin")
-
-        }
-        /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
-        catch (e: any)
-        {
-            this.MyLogSource.write(`Error loading: ${e.message}`);
-            return;
-        }
-
-    }
-
-    constructor(LogSource: LogSource, API: FlowerAPI<T>)
-    {
-        this.MyLogSource = LogSource;
-        this.Patcher = new flowerPatcher(this.MyLogSource);
-
-        //API nonsense
-        API.RegisterPatch = this.Patcher.RegisterPatch.bind(this.Patcher);
-        this.API = API;
-    }
+		//API nonsense
+		API.RegisterPatch = this.Patcher.RegisterPatch.bind(this.Patcher);
+		this.API = API;
+	}
 }
