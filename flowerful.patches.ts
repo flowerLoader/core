@@ -1,8 +1,8 @@
 import type { LogSource } from "@flowerloader/api";
 import type {
 	FlowerPatch,
-	PatchFn,
 	Patchable,
+	PatchFn,
 } from "@flowerloader/api/FlowerPatch";
 
 export class flowerPatcher {

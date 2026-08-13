@@ -5,8 +5,8 @@
 import {
 	type FlowerAPI,
 	type IFlowerPlugin,
-	LogSource,
 	isModule,
+	LogSource,
 } from "@flowerloader/api";
 import { flowerPatcher } from "./flowerful.patches";
 
