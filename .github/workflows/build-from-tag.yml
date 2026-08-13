@@ -18,10 +18,10 @@ jobs:
         game: [coaw, none]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         name: Checkout Branch
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         name: Setup Node @ v20
         with:
           node-version: 20
@@ -46,7 +46,7 @@ jobs:
         name: Compress all artifacts
 
       - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: "${{matrix.game}}"
           path: "flower-core-${{matrix.game}}.zip"
@@ -62,10 +62,10 @@ jobs:
     steps:
 
       - name: Checkout Repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Download build artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: "./downloads"
           merge-multiple: true
