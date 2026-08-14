@@ -13,8 +13,6 @@ import { flowerPatcher } from "./flowerful.patches";
 /* Set this to true to get ALL the spammy log messages */
 const debuglogging = false;
 
-type LogCallback = (title: string, message: string) => void;
-
 export class flowerCore<T> {
 	//All the plugins live here
 	Plugins: { [key: string]: IFlowerPlugin } = {};
@@ -23,7 +21,7 @@ export class flowerCore<T> {
 	API: FlowerAPI<T>;
 	Debug: boolean = debuglogging;
 
-	async LoadAllPlugins(plugin_root: string): Promise<void> {
+	async LoadAllPlugins(_plugin_root: string): Promise<void> {
 		// load json from local file
 		const str = "./config.js";
 		const js = await import(str);
