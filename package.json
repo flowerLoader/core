@@ -5,8 +5,7 @@
 	"main": "flowerful.js",
 	"type": "module",
 	"scripts": {
-		"lint": "biome check .",
-		"test": "echo \"no tests configured\""
+		"lint": "biome check ."
 	},
 	"author": "",
 	"license": "CC BY-NC 4.0",
