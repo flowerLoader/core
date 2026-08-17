@@ -9,7 +9,7 @@
         "@flowerloader/coawtypes": "git+https://github.com/flowerLoader/CoaWTypes.git#33413af0cce793a26e32719cab82a62f466f71ee",
       },
       "devDependencies": {
-        "@biomejs/biome": "2.5.7",
+        "@biomejs/biome": "<=2.5.7 || >2.5.9",
         "@types/node": "^26.2.0",
         "@types/nw.gui": "^0.0.26",
         "@types/nw.js": "^0.92.0",
