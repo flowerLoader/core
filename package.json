@@ -19,5 +19,6 @@
 	"dependencies": {
 		"@flowerloader/api": "^1.2.0",
 		"@flowerloader/coawtypes": "git+https://github.com/flowerLoader/CoaWTypes.git#33413af0cce793a26e32719cab82a62f466f71ee"
-	}
+	},
+	"packageManager": "bun@1.3.14"
 }
