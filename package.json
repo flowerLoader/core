@@ -14,6 +14,8 @@
 		"@types/node": "^26.2.0",
 		"@types/nw.gui": "^0.0.26",
 		"@types/nw.js": "^0.92.0",
+		"esbuild": "^0.28.2",
+		"turbo": "^2.10.10",
 		"typescript": "^7.0.2"
 	},
 	"dependencies": {
