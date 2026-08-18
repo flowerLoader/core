@@ -21,16 +21,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         name: Checkout Branch
 
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020  # v7.0.0
-        name: Setup Node @ v24
-        with:
-          node-version: 24
-          cache: "npm"
+      - uses: Rethunk-Tech/gh-actions/setup-bun@e04e0afa3e00c59e33030fdbc7df29c15000357b  # v1.7
+        name: Setup Bun
 
-      - run: npm ci
-        name: update npm packages
+      - run: bun install --frozen-lockfile
+        name: update bun packages
 
-      - run: npx esbuild --bundle gameSupport/${{matrix.game}}/index.ts --format=esm --outfile=./build/flowerful.js --platform=node
+      - run: bun run esbuild --bundle gameSupport/${{matrix.game}}/index.ts --format=esm --outfile=./build/flowerful.js --platform=node
         name: build project with esbuild
 
       - run: mkdir -p ./flower/flower-plugins && echo "PLUGINS GO HERE" > ./flower/flower-plugins/feed-me-plugins
